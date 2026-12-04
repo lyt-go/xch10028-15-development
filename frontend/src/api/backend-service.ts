@@ -87,3 +87,46 @@ export function fetchRestorationProgress() {
     '/api/restoration-progress',
   )
 }
+
+// ---- 底片合并处置 APIs ----
+async function postJson(path: string, body: unknown): Promise<any> {
+  const response = await request(path, { method: 'POST', body: JSON.stringify(body) })
+  return await response.json()
+}
+
+export function mergeNegatives(photoIds: number[], operator: string, masterNo = '') {
+  return postJson('/api/photography-merge', { photo_ids: photoIds, operator, master_no: masterNo })
+}
+
+export function retrieveNegative(number: string) {
+  return fetchJson<{ ok: boolean; message: string; master?: any; trace: any[]; 存储位置?: string }>(
+    `/api/photography-retrieve?number=${encodeURIComponent(number)}`,
+  )
+}
+
+export function supplementNegative(number: string, location: string, operator: string) {
+  return postJson('/api/photography-supplement', { number, values: { 存储位置: location }, operator })
+}
+
+export function verifyNegative(photoId: number, operator: string) {
+  return postJson('/api/photography-verify', { photo_id: photoId, operator })
+}
+
+export function replenishNegative(photoId: number, operator: string) {
+  return postJson('/api/photography-replenish', { photo_id: photoId, operator })
+}
+
+export function fetchFeatureMedia(featureId: number) {
+  return fetchJson<{
+    ok: boolean
+    feature: any
+    references: any[]
+    photos: any[]
+    drawings: any[]
+    dispositions: any[]
+  }>(`/api/feature-media/${featureId}`)
+}
+
+export function archiveFeatureImage(featureId: number, number: string, operator: string) {
+  return postJson(`/api/feature-media/${featureId}/archive`, { number, operator })
+}

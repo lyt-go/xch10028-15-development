@@ -29,3 +29,25 @@ class EntryPayload(BaseModel):
 class ActionPayload(BaseModel):
     action: str
     remark: str | None = None
+
+
+class MergePayload(BaseModel):
+    photo_ids: list[int] = Field(default_factory=list)
+    operator: str = ""
+    master_no: str = ""
+
+
+class SupplementPayload(BaseModel):
+    number: str
+    values: dict[str, Any] = Field(default_factory=dict)
+    operator: str = ""
+
+
+class PhotoOperatePayload(BaseModel):
+    photo_id: int
+    operator: str = ""
+
+
+class FeatureArchivePayload(BaseModel):
+    number: str
+    operator: str = ""

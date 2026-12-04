@@ -1271,6 +1271,21 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
       "status": "已记录",
       "pending": True,
       "abnormal": False
+    },
+    {
+      "id": 19,
+      "遗迹编号": "FEAT-0875",
+      "所属探方": "TREN-0001",
+      "遗迹类型": "灰坑",
+      "开口层位": "第2层下",
+      "打破关系": "打破第3层，被第2层叠压",
+      "记录人": "研究员K",
+      "记录日期": "2024-11-30",
+      "备注说明": "案卷已引用 IMG-875A，等待底片合并处置",
+      "引用照片": "IMG-875A",
+      "status": "已记录",
+      "pending": True,
+      "abnormal": False
     }
   ],
   "photography_log": [
@@ -1522,6 +1537,70 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
       "拍摄人": "摄影师Q",
       "拍摄日期": "2024-02-05",
       "备注说明": "柱洞群的遗物特写拍摄",
+      "status": "已整理",
+      "pending": True,
+      "abnormal": False
+    },
+    {
+      "id": 19,
+      "拍摄对象": "FEAT-0875",
+      "拍摄类型": "遗迹全景",
+      "拍摄角度": "正上方",
+      "比例尺": "1:10",
+      "存储位置": "/archives/photos/2024/遗迹全景/0875A.tif",
+      "底片编号": "IMG-875A",
+      "拍摄人": "摄影师P",
+      "拍摄日期": "2024-11-30",
+      "备注说明": "原件无法读取，等待外业补报恢复",
+      "字节核验": "无法读取",
+      "status": "待整理",
+      "pending": True,
+      "abnormal": True
+    },
+    {
+      "id": 20,
+      "拍摄对象": "FEAT-0875",
+      "拍摄类型": "遗迹全景",
+      "拍摄角度": "正上方",
+      "比例尺": "1:10",
+      "存储位置": "/archives/photos/2024/遗迹全景/0875B.tif",
+      "底片编号": "IMG-875B",
+      "拍摄人": "摄影师Q",
+      "拍摄日期": "2024-11-30",
+      "备注说明": "同一底片的另一份扫描副本，字节已核验",
+      "字节核验": "已核验",
+      "status": "已整理",
+      "pending": True,
+      "abnormal": False
+    },
+    {
+      "id": 21,
+      "拍摄对象": "FEAT-0875",
+      "拍摄类型": "遗迹全景",
+      "拍摄角度": "45度斜角",
+      "比例尺": "1:10",
+      "存储位置": "/archives/photos/2024/遗迹全景/0875C.tif",
+      "底片编号": "IMG-875C",
+      "拍摄人": "摄影师P",
+      "拍摄日期": "2024-12-01",
+      "备注说明": "拍摄角度不同，不得与 IMG-875A/B 归为同一底片",
+      "字节核验": "已核验",
+      "status": "已整理",
+      "pending": True,
+      "abnormal": False
+    },
+    {
+      "id": 22,
+      "拍摄对象": "FEAT-0002",
+      "拍摄类型": "遗迹全景",
+      "拍摄角度": "正上方",
+      "比例尺": "1:10",
+      "存储位置": "/archives/photos/2025/遗迹全景/0875B.tif",
+      "底片编号": "IMG-875D",
+      "拍摄人": "摄影师Q",
+      "拍摄日期": "2025-01-06",
+      "备注说明": "文件名与 IMG-875B 相同但遗迹不同，不得归为同一底片",
+      "字节核验": "已核验",
       "status": "已整理",
       "pending": True,
       "abnormal": False
@@ -4574,5 +4653,15 @@ SEED_ROWS: dict[str, list[dict[str, Any]]] = {
       "pending": True,
       "abnormal": False
     }
-  ]
+  ],
+  "negative_merge_order": []
 }
+
+# ---- 底片合并处置扩展：为既有摄影记录补齐底片编号与合并状态字段 ----
+for _idx, _photo in enumerate(SEED_ROWS["photography_log"], start=1):
+    _photo.setdefault("底片编号", f"IMG-{_idx:04d}A")
+    _photo.setdefault("字节核验", "已核验")
+    _photo.setdefault("合并角色", "独立副本")
+    _photo.setdefault("主件编号", "")
+    _photo.setdefault("同源编号", "")
+    _photo.setdefault("来源证据", [])

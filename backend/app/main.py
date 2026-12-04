@@ -12,6 +12,12 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.routers import ROUTERS
+from app.schemas import (
+    FeatureArchivePayload,
+    MergePayload,
+    PhotoOperatePayload,
+    SupplementPayload,
+)
 from app.services import service_for
 from app.store import store
 
@@ -134,6 +140,74 @@ def feature_media_overview(feature_id: int) -> dict[str, Any]:
     if svc is None:
         raise HTTPException(status_code=500, detail="遗迹服务未注册")
     return svc.feature_media_overview(feature_id)
+
+
+# --- 底片合并处置：批量合并、取图、补传、核验、补回、案卷归档 ---
+
+
+@app.post("/api/photography-merge")
+def photography_merge(payload: MergePayload) -> dict[str, Any]:
+    """批量合并底片副本，生成底片合并处置单（待审核）。"""
+    svc = service_for("photography_log")
+    if svc is None:
+        raise HTTPException(status_code=500, detail="摄影服务未注册")
+    order, message = svc.create_merge_order(
+        payload.photo_ids, payload.operator, payload.master_no)
+    return {"ok": order is not None, "message": message, "order": order}
+
+
+@app.get("/api/photography-retrieve")
+def photography_retrieve(number: str) -> dict[str, Any]:
+    """取图：沿旧编号追到当前归档主件验证通过的字节。"""
+    svc = service_for("photography_log")
+    if svc is None:
+        raise HTTPException(status_code=500, detail="摄影服务未注册")
+    return svc.retrieve_image(number)
+
+
+@app.post("/api/photography-supplement")
+def photography_supplement(payload: SupplementPayload) -> dict[str, Any]:
+    """外业补传扫描：登记同源新副本，不改动已审定影像。"""
+    svc = service_for("photography_log")
+    if svc is None:
+        raise HTTPException(status_code=500, detail="摄影服务未注册")
+    entry, message = svc.supplement_scan(payload.number, payload.values, payload.operator)
+    return {"ok": entry is not None, "message": message, "entry": entry}
+
+
+@app.post("/api/photography-verify")
+def photography_verify(payload: PhotoOperatePayload) -> dict[str, Any]:
+    """字节核验：补传或新登记副本核验通过后才能参与合并与取图。"""
+    svc = service_for("photography_log")
+    if svc is None:
+        raise HTTPException(status_code=500, detail="摄影服务未注册")
+    entry, message = svc.verify_bytes(payload.photo_id, payload.operator)
+    return {"ok": entry is not None, "message": message, "entry": entry}
+
+
+@app.post("/api/photography-replenish")
+def photography_replenish(payload: PhotoOperatePayload) -> dict[str, Any]:
+    """补回完整字节：仅限无法读取的原件，取自同源已核验补传。"""
+    svc = service_for("photography_log")
+    if svc is None:
+        raise HTTPException(status_code=500, detail="摄影服务未注册")
+    entry, message = svc.replenish_bytes(payload.photo_id, payload.operator)
+    return {"ok": entry is not None, "message": message, "entry": entry}
+
+
+@app.post("/api/feature-media/{feature_id}/archive")
+def feature_media_archive(feature_id: int, payload: FeatureArchivePayload) -> dict[str, Any]:
+    """从案卷办理归档：沿引用编号找到当前主件并推进到已归档。"""
+    feat_svc = service_for("feature_record")
+    photo_svc = service_for("photography_log")
+    if feat_svc is None or photo_svc is None:
+        raise HTTPException(status_code=500, detail="遗迹或摄影服务未注册")
+    feature = feat_svc.get_entry(feature_id)
+    if feature is None:
+        raise HTTPException(status_code=404, detail=f"遗迹 {feature_id} 不存在或已归档")
+    entry, message = photo_svc.archive_for_feature(
+        str(feature.get("遗迹编号", "")), payload.number, payload.operator)
+    return {"ok": entry is not None, "message": message, "entry": entry}
 
 
 @app.get("/api/sample-dating/{sample_id}")
